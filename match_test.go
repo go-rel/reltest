@@ -18,6 +18,17 @@ func TestMatchFilterQuery_concrete_values(t *testing.T) {
 	assert.False(t, matchFilterQuery(where.Eq("id", "1"), where.Eq("title", "1")))
 }
 
+func TestMatchEntity(t *testing.T) {
+	assert.True(t, matchEntity(nil, &Book{ID: 1}))
+	assert.True(t, matchEntity(&Book{ID: 1}, &Book{ID: 1}))
+	assert.True(t, matchEntity(Book{ID: 1}, &Book{ID: 1}))
+	assert.True(t, matchEntity([]Book{{ID: 1}}, &[]Book{{ID: 1}}))
+	assert.False(t, matchEntity(Book{ID: 1}, &Book{ID: 1, Title: "book"}))
+	assert.False(t, matchEntity(Book{}, (*Book)(nil)))
+	assert.False(t, matchEntity(Book{}, nil))
+	assert.False(t, matchEntity((*Book)(nil), new(*Book)))
+}
+
 func TestMatchContains(t *testing.T) {
 	assert.True(t, matchContains(&Book{ID: 1}, &Book{ID: 1}))
 	assert.True(t, matchContains(Book{ID: 1}, Book{ID: 1}))

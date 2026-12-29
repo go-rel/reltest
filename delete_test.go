@@ -25,6 +25,13 @@ func TestDelete(t *testing.T) {
 	repo.AssertExpectations(t)
 }
 
+func TestDelete_ForValue(t *testing.T) {
+	repo := New()
+	repo.ExpectDelete().For(Book{ID: 1}).Success()
+	assert.Nil(t, repo.Delete(context.TODO(), &Book{ID: 1}))
+	repo.AssertExpectations(t)
+}
+
 func TestDelete_ForType(t *testing.T) {
 	var (
 		repo = New()
