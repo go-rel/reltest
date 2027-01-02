@@ -46,7 +46,11 @@ func matchJoinQuery(mocks []rel.JoinQuery, inputs []rel.JoinQuery) bool {
 	}
 
 	for i := range mocks {
-		if mocks[i].Assoc != "" && mocks[i].Assoc == inputs[i].Assoc {
+		if !matchFilterQuery(mocks[i].Filter, inputs[i].Filter) {
+			return false
+		}
+
+		if mocks[i].Assoc != "" && mocks[i].Mode == inputs[i].Mode && mocks[i].Assoc == inputs[i].Assoc {
 			continue
 		}
 
@@ -64,9 +68,13 @@ func matchJoinQuery(mocks []rel.JoinQuery, inputs []rel.JoinQuery) bool {
 }
 
 func matchFilterQuery(mock rel.FilterQuery, input rel.FilterQuery) bool {
+	if mock.Type != input.Type || mock.Field != input.Field || len(mock.Inner) != len(input.Inner) {
+		return false
+	}
+
 	switch v := mock.Value.(type) {
 	case rel.SubQuery:
-		if inputSubQuery, _ := input.Value.(rel.SubQuery); v.Prefix != inputSubQuery.Prefix || !matchQuery(v.Query, inputSubQuery.Query) {
+		if inputSubQuery, ok := input.Value.(rel.SubQuery); !ok || v.Prefix != inputSubQuery.Prefix || !matchQuery(v.Query, inputSubQuery.Query) {
 			return false
 		}
 	case rel.Query:
@@ -74,10 +82,7 @@ func matchFilterQuery(mock rel.FilterQuery, input rel.FilterQuery) bool {
 			return false
 		}
 	default:
-		if mock.Type != input.Type ||
-			mock.Field != input.Field ||
-			(!reflect.DeepEqual(mock.Value, input.Value) && mock.Value != Any) ||
-			len(mock.Inner) != len(input.Inner) {
+		if !reflect.DeepEqual(mock.Value, input.Value) && mock.Value != Any {
 			return false
 		}
 	}

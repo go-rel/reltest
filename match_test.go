@@ -84,3 +84,33 @@ func TestMatchMutates(t *testing.T) {
 	assert.False(t, matchMutates([]rel.Mutate{rel.SetFragment("a", 1, 3)}, []rel.Mutate{rel.SetFragment("a", 1, 2)}))
 	assert.False(t, matchMutates([]rel.Mutate{rel.SetFragment("a", 1)}, []rel.Mutate{rel.SetFragment("a", 1, 2)}))
 }
+
+func TestMatchFilterQuery_subQuery(t *testing.T) {
+	query := rel.Select("id").From("users")
+
+	for _, value := range []any{query, rel.Any(query)} {
+		assert.True(t, matchFilterQuery(where.Eq("owner_id", value), where.Eq("owner_id", value)))
+		assert.False(t, matchFilterQuery(where.Eq("owner_id", value), where.Ne("owner_id", value)))
+		assert.False(t, matchFilterQuery(where.Eq("owner_id", value), where.Eq("title", value)))
+		assert.False(t, matchFilterQuery(where.Eq("owner_id", value), where.Eq("owner_id", 1)))
+	}
+
+	assert.False(t, matchFilterQuery(where.Eq("owner_id", rel.Any(query)), where.Eq("owner_id", rel.All(query))))
+}
+
+func TestMatchJoinQuery_filter(t *testing.T) {
+	var (
+		active = where.Eq("users.active", true)
+		joins  = func(query rel.Query) []rel.JoinQuery { return query.JoinQuery }
+		from   = rel.From("books")
+	)
+
+	assert.True(t, matchJoinQuery(joins(from.JoinOn("users", "a", "b", active)), joins(from.JoinOn("users", "a", "b", active))))
+	assert.True(t, matchJoinQuery(joins(from.JoinOn("users", "a", "b", where.Eq("users.active", Any))), joins(from.JoinOn("users", "a", "b", active))))
+	assert.False(t, matchJoinQuery(joins(from.JoinOn("users", "a", "b", active)), joins(from.JoinOn("users", "a", "b"))))
+	assert.False(t, matchJoinQuery(joins(from.JoinOn("users", "a", "b")), joins(from.JoinOn("users", "a", "b", active))))
+
+	assert.True(t, matchJoinQuery(joins(from.JoinAssoc("author", active)), joins(from.JoinAssoc("author", active))))
+	assert.False(t, matchJoinQuery(joins(from.JoinAssoc("author", active)), joins(from.JoinAssoc("author"))))
+	assert.False(t, matchJoinQuery(joins(from.JoinAssoc("author")), joins(from.JoinAssocWith("LEFT JOIN", "author"))))
+}
