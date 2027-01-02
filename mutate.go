@@ -23,7 +23,7 @@ func (m *mutate) register(name string, ctxData ctxData, mutators ...rel.Mutator)
 
 func (m mutate) execute(name string, ctx context.Context, entity any, mutators ...rel.Mutator) error {
 	for _, mm := range m {
-		if (mm.argEntity == nil || reflect.DeepEqual(mm.argEntity, entity)) &&
+		if matchEntity(mm.argEntity, entity) &&
 			(mm.argEntityType == "" || mm.argEntityType == reflect.TypeOf(entity).String()) &&
 			(mm.argEntityTable == "" || mm.argEntityTable == rel.NewDocument(entity, true).Table()) &&
 			(mm.argEntityContains == nil || matchContains(mm.argEntityContains, entity)) &&

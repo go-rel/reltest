@@ -21,7 +21,7 @@ func (ia *insertAll) register(ctxData ctxData) *MockInsertAll {
 
 func (ia insertAll) execute(ctx context.Context, entities any) error {
 	for _, mia := range ia {
-		if (mia.argEntity == nil || reflect.DeepEqual(mia.argEntity, entities)) &&
+		if matchEntity(mia.argEntity, entities) &&
 			(mia.argEntityType == "" || mia.argEntityType == reflect.TypeOf(entities).String()) &&
 			(mia.argEntityTable == "" || mia.argEntityTable == rel.NewCollection(entities, true).Table()) &&
 			mia.assert.call(ctx) {

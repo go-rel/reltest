@@ -24,7 +24,7 @@ func (p *preload) register(ctxData ctxData, field string, queriers ...rel.Querie
 func (p preload) execute(ctx context.Context, entities any, field string, queriers ...rel.Querier) error {
 	query := rel.Build("", queriers...)
 	for _, mp := range p {
-		if (mp.argEntities == nil || reflect.DeepEqual(mp.argEntities, entities)) &&
+		if matchEntity(mp.argEntities, entities) &&
 			(mp.argEntitiesType == "" || mp.argEntitiesType == reflect.TypeOf(entities).String()) &&
 			matchQuery(mp.argQuery, query) &&
 			mp.argField == field &&

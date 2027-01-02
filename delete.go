@@ -22,7 +22,7 @@ func (d *delete) register(ctxData ctxData, mutators ...rel.Mutator) *MockDelete 
 
 func (d delete) execute(ctx context.Context, entity any, mutators ...rel.Mutator) error {
 	for _, md := range d {
-		if (md.argEntity == nil || reflect.DeepEqual(md.argEntity, entity)) &&
+		if matchEntity(md.argEntity, entity) &&
 			(md.argEntityType == "" || md.argEntityType == reflect.TypeOf(entity).String()) &&
 			(md.argEntityTable == "" || md.argEntityTable == rel.NewDocument(entity, true).Table()) &&
 			(md.argEntityContains == nil || matchContains(md.argEntityContains, entity)) &&

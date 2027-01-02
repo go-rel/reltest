@@ -21,7 +21,7 @@ func (da *deleteAll) register(ctxData ctxData) *MockDeleteAll {
 
 func (da deleteAll) execute(ctx context.Context, entity any) error {
 	for _, mda := range da {
-		if (mda.argEntity == nil || reflect.DeepEqual(mda.argEntity, entity)) &&
+		if matchEntity(mda.argEntity, entity) &&
 			(mda.argEntityType == "" || mda.argEntityType == reflect.TypeOf(entity).String()) &&
 			(mda.argEntityTable == "" || mda.argEntityTable == rel.NewCollection(entity, true).Table()) &&
 			mda.assert.call(ctx) {

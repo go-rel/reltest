@@ -179,6 +179,20 @@ func matchMutates(mocks []rel.Mutate, inputs []rel.Mutate) bool {
 	return true
 }
 
+func matchEntity(mock any, input any) bool {
+	if mock == nil {
+		return true
+	}
+
+	// For can specify a value even when the repository takes a pointer.
+	v := reflect.ValueOf(input)
+	if v.Kind() == reflect.Ptr && !v.IsNil() && reflect.TypeOf(mock).Kind() != reflect.Ptr {
+		input = v.Elem().Interface()
+	}
+
+	return reflect.DeepEqual(mock, input)
+}
+
 func matchContains(mock any, input any) bool {
 	var (
 		rva = reflect.Indirect(reflect.ValueOf(mock))
